@@ -26,6 +26,47 @@ class Clarify(ValueError):
     pass
 
 
+SCOPE_MESSAGE = (
+    "Sorry, I can only answer questions about this store’s sales, orders and refunds. "
+    "Please ask about the dataset, for example, “Which category had the highest sales?”"
+)
+DATA_TOPIC = re.compile(
+    r"\b(?:sales?|sold|selling|revenue|turnover|orders?|purchases?|transactions?|refunds?|"
+    r"returns?|returned|refunded|aov|basket size|retail|storefront|store performance)\b", re.I
+)
+UNSUPPORTED = re.compile(
+    r"\b(?:profits?|margins?|costs?|customers?|inventory|forecasts?|predict\w*|weather|"
+    r"temperature|news|sports|stocks?|poems?|jokes?|recipes?|politics)\b", re.I
+)
+BREAKDOWN = re.compile(r"\b(?:regions?|categor(?:y|ies)|products?)\b", re.I)
+ANALYSIS = re.compile(
+    r"\b(?:compar\w*|rank\w*|top|bottom|highest|lowest|best|worst|performance|perform\w*|"
+    r"trends?|opportunit\w*|insights?|breakdown|growth|most|least)\b", re.I
+)
+
+
+def check_topic(question, previous):
+    """A date or an old plan alone is not evidence of a sales question."""
+    if UNSUPPORTED.search(question):
+        raise Clarify(SCOPE_MESSAGE)
+    if DATA_TOPIC.search(question):
+        return
+    groups = mentions(question, REGIONS + CATEGORIES)
+    events = mentions(question, EVENTS)
+    if len(events) > 1 or len(groups) > 1:
+        return
+    if ANALYSIS.search(question) and (groups or events or BREAKDOWN.search(question)):
+        return
+    if previous and (groups or events or BREAKDOWN.search(question) or re.fullmatch(
+        r"(?:(?:what|how) about |and |for |by |in |during )?(?:the )?"
+        r"(?:today|yesterday|(?:this|last) (?:week|month|quarter|year)|summer|holidays?|"
+        r"daily|weekly|monthly|quarterly|day|week|month|quarter|q[1-4]|20\d\d|"
+        + "|".join(MONTHS) + r")[?.! ]*", question.strip(), re.I
+    )):
+        return
+    raise Clarify(SCOPE_MESSAGE)
+
+
 SUMMER = re.compile(r"\b(?:summer|summertime)\b", re.I)
 RANK_FOLLOWUP = re.compile(
     r"(?:(?:what|how) about |and )?(?:the )?(lowest|highest|least|most|best|worst)[?.! ]*", re.I
@@ -64,6 +105,7 @@ def interpret(question, history, start, end):
     if previous and direction:
         lowest = direction[1].lower() in ("lowest", "least", "worst")
         return {**previous, "sort": "lowest" if lowest else "highest", "followUp": True}
+    check_topic(question, previous)
     summer = SUMMER.search(question)
     if summer:
         if mentions(question, EVENTS) or re.search(r"\b(spring|winter|autumn|fall|holidays?|before|after|outside|today|yesterday)\b", question, re.I):
@@ -86,9 +128,8 @@ def interpret(question, history, start, end):
               f"Regions: {REGIONS}. Categories: {CATEGORIES}. "
               f"Previous query: {json.dumps(previous)}.\nQuestion: {question}")
     query = json.loads(model(prompt))
-    if query.get("unavailable") or re.search(r"\b(profits?|margin|costs?|customers?|inventory|forecast|predict)\b", question, re.I):
-        raise Clarify("I can check sales, orders and refunds by date, region or category. "
-                      "The data doesn’t include costs, customers, inventory or forecasts.")
+    if query.get("unavailable") is not False:
+        raise Clarify(SCOPE_MESSAGE)
     prior = previous if previous and query.get("followUp") else {}
     for key, choices in [("regions", REGIONS), ("categories", CATEGORIES)]:
         query[key] = mentions(question, choices) or prior.get(key, [])
@@ -242,9 +283,9 @@ def answer(question, history, orders, start, end):
     if re.search(r"\b(why|suggest|explain|recommend|opportunit\w*|improve|insights?)\b", question, re.I):
         evidence = rows.iloc[:10].round(2).to_csv(index=False)
         checks = {
-            "Return rate": "Check which products account for the most refund dollars.",
-            "Orders": "Compare traffic and checkout completion to investigate order volume.",
-            "Average order value": "Review product mix and test bundles to explore larger orders.",
+            "Return rate": "Compare refund dollars by category.",
+            "Orders": "Compare order counts by region and week.",
+            "Average order value": "Compare average order value by category.",
         }
         try:
             choice = json.loads(model(f"Question: {question}\nObserved results:\n{evidence}", explain=True))

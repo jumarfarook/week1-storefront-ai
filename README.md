@@ -10,6 +10,7 @@ Storefront is a local dashboard for exploring sales and refunds at a fictional U
 | [Architecture](docs/architecture.md) | A Mermaid diagram and the flow from CSV through pandas to charts, exports, and AI summaries | Trace a result or decide which module to change. |
 | [Agent guide](docs/AGENTS.md) | Repository layout, coding conventions, data guardrails, and verification steps | Agents should read this before editing and use its checklist before handing off changes. |
 | [Regression checklist](docs/TEST_SCENARIOS.md) | Automated coverage, browser steps, verified totals and run record | Follow for every regression run and before handing off changes. |
+| [Test execution and validation report](docs/TEST_EXECUTION_AND_VALIDATION_REPORT.md) | December 13, 2026 results for 48 cases and 13 CSV exports | Review the verified figures, bug fixes and testing limitations. |
 
 ## Project structure
 
@@ -35,7 +36,8 @@ Storefront is a local dashboard for exploring sales and refunds at a fictional U
 │   ├── plan.md
 │   ├── architecture.md
 │   ├── AGENTS.md
-│   └── TEST_SCENARIOS.md
+│   ├── TEST_SCENARIOS.md
+│   └── TEST_EXECUTION_AND_VALIDATION_REPORT.md
 ├── .streamlit/
 │   └── config.toml            Theme, toolbar and usage settings
 ├── .gitignore
@@ -47,7 +49,7 @@ The virtual environment, Python caches and compiled Sally helper are local build
 
 ## Clone the project
 
-If you already have the project folder, open a terminal there and skip to setup. Otherwise, install Git and sign in to GitHub with an account that has access to this private repository.
+If you already have the project folder, open a terminal there and skip to setup. Otherwise, install Git and clone the public repository.
 
 ```sh
 git clone https://github.com/jumarfarook/week1-storefront-sales-analytics.git
@@ -100,7 +102,7 @@ Try “Which region had the highest net sales?” followed by “What about the 
 
 Sally treats summer as June 1 through August 31. A partial selection uses only the overlap and labels it. If the selection excludes summer, **Use summer 2025 and retry** switches the shared dates to the historical summer and repeats your question, keeping region and category filters. An explicitly requested unavailable year is never silently replaced.
 
-Sally uses the active filters. An on-device language model chooses a structured analysis and pandas calculates the numbers. It supports sales, orders, refunds, refund delays, average order value, trends, rankings and comparisons. Questions can be misunderstood, especially complex date ranges. Check the displayed scope and table before relying on an answer. The data cannot establish causes, profit, customer behavior or forecasts.
+Sally politely declines questions outside the store dataset before suggesting date filters. Sally uses the active filters. An on-device language model chooses a structured analysis and pandas calculates the numbers. It supports sales, orders, refunds, refund delays, average order value, trends, rankings and comparisons. Questions can be misunderstood, especially complex date ranges. Check the displayed scope and table before relying on an answer. The data cannot establish causes, profit, customer behavior or forecasts.
 
 ## Sales and Returns
 

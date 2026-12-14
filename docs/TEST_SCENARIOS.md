@@ -33,7 +33,7 @@ Count orders on purchase dates and refunds on issue dates. Exclude refunds issue
 
 ## Automated coverage
 
-Run from the project root so discovery includes the `test/` package. Automated Sally tests substitute controlled model responses. Use B19–B23 to check the live model on a supported Mac. The suite discovers the following cases in [test_app.py](../test/test_app.py), [test_accuracy.py](../test/test_accuracy.py) and [test_sally.py](../test/test_sally.py). Investigate missing tests even if the command reports success.
+Run from the project root so discovery includes the `test/` package. Automated Sally tests substitute controlled model responses. Use B19–B24 to check the live model on a supported Mac. The suite discovers the following cases in [test_app.py](../test/test_app.py), [test_accuracy.py](../test/test_accuracy.py) and [test_sally.py](../test/test_sally.py). Investigate missing tests even if the command reports success.
 
 | ID | Test method | What must hold |
 | --- | --- | --- |
@@ -59,6 +59,8 @@ Run from the project root so discovery includes the `test/` package. Automated S
 | A20 | `test_sally_editor` | One editor appears at a time. A typed first prompt opens follow-up mode and New chat restores the initial editor. |
 | A21 | `test_sally_summer` | Validate summer dates, all five category totals, ranking follow-ups, partial selections and disjoint dates. |
 | A22 | `test_sally_summer_retry` | A disjoint date range offers a summer retry that preserves the selected region. |
+| A23 | `test_sally_scope` | Decline unrelated and unsupported topics before date advice. Keep relevant filter hints and follow-ups. |
+| A24 | `test_sally_scope_ui` | Weather prompts produce only a polite redirect. The next sales question works. |
 
 ## Browser scenarios
 
@@ -104,6 +106,8 @@ Start each section with reset filters unless a scenario specifies otherwise. For
 - [ ] **B21** Reset to Full year and ask how many orders occurred on Black Friday. Expect 653 orders on Nov 28 alone. Ask for regional net sales opportunities and verify named groups against the calculation table.
 - [ ] **B22** At laptop and phone widths, open Sally. The first editor must be visible without scrolling, between the welcome heading and starter questions. Type a multiline question and send with the up arrow. Verify the user bubble, answer, and visible pinned follow-up field. Submit a follow-up with Enter, then use New chat to restore the centered editor.
 - [ ] **B23** Select Holiday season or a December-only window and ask “Which category had highest sales in Summer?” Expect guidance and no ranking. Choose **Use summer 2025 and retry**. Confirm June 1–August 31, Electronics $515,275.83. Reset to Full year, ask the same question and follow with “What about the lowest?” Expect Beauty $83,380.26 for the same summer.
+
+- [ ] **B24** Start a new chat on Full year. Ask “What is the weather today?” Expect a polite redirect to store data without filter advice, calculation data or export. Ask “Which region had the highest net sales?” and expect West. Ask about the weather again, then “What about the lowest?” and expect Midwest. Verify that “Sales today?” still prompts for Current month on historical dates.
 
 ## Run record
 

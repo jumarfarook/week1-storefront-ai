@@ -47,6 +47,38 @@ class SallyChecks(unittest.TestCase):
             self.ask("Return rate for South Accessories on Jan 26", metric="Return rate",
                      start="2025-01-26", end="2025-01-26")
 
+    def test_sally_scope(self):
+        previous = self.ask("Sales by region", group="Region")
+        with patch.object(sally, "model") as model:
+            for question in ("What is the weather today?", "Who won yesterday?", "Weather in summer?",
+                             "What is the capital of France?", "What was our profit in 2024?",
+                             "Tell me a joke about sales", "Sales and weather today?"):
+                with self.subTest(question=question):
+                    with self.assertRaises(sally.Clarify) as error:
+                        sally.interpret(question, [previous], START, END)
+                    self.assertEqual(str(error.exception), sally.SCOPE_MESSAGE)
+            with self.assertRaisesRegex(sally.Clarify, "Current month"):
+                sally.interpret("What were sales today?", [], START, END)
+            model.assert_not_called()
+        with self.assertRaisesRegex(sally.Clarify, "only answer"):
+            self.ask("Explain sales tax laws", unavailable=True)
+        with patch.object(sally, "model", return_value=plan(group="Region", followUp=True)):
+            self.assertEqual(sally.interpret("What about West?", [previous], START, END)["regions"], ["West"])
+
+    def test_sally_scope_ui(self):
+        app = AppTest.from_file("app.py", default_timeout=60).run()
+        app.radio(key="page").set_value("Sally").run()
+        with patch.object(sally, "model", return_value=plan()) as model:
+            app.chat_input[0].set_value("What is the weather today?").run()
+            model.assert_not_called()
+            reply = app.session_state["sally_history"][-1]
+            self.assertEqual(reply["text"], sally.SCOPE_MESSAGE)
+            self.assertFalse({"rows", "plan", "offer_summer"} & reply.keys())
+            self.assertFalse(app.get("download_button"))
+            app.chat_input[0].set_value("Sales?").run()
+            self.assertIn("$5,476,132.94", app.session_state["sally_history"][-1]["text"])
+            self.assertFalse(app.exception)
+
     def test_sally_chat(self):
         a = AppTest.from_file("app.py", default_timeout=60).run()
         a.radio(key="page").set_value("Sally").run()

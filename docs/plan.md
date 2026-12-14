@@ -18,7 +18,7 @@ Build a local Streamlit app for a fictional US online retailer. Use a reproducib
 
 ## Views and interactions
 
-- Sally uses a local LLM for questions and follow-ups, with read-only filtered calculations, evidence tables, exports and session reset. Summer means June 1–August 31. Label partial coverage and offer a retry for the historical summer when appropriate.
+- Sally redirects unrelated requests to questions about the store’s sales, orders and refunds before offering date advice. Sally uses a local LLM for questions and follow-ups, with read-only filtered calculations, evidence tables, exports and session reset. Summer means June 1–August 31. Label partial coverage and offer a retry for the historical summer when appropriate.
 - Sales and Returns show simulated daily and month-to-date amounts, counts, interval charts and downloadable transactions. For historical ranges, compare the last day with the selected range.
 - Regions & categories ranks gross sales, highlights leaders and laggards, compares trends and flags unusual sales share gaps for investigation.
 - Overview shows gross sales, refunds, net sales and refund rate, sales versus returns trends and a holiday comparison.
