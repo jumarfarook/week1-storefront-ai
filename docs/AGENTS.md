@@ -1,6 +1,6 @@
-# Storefront agent guide
+# Storefront AI agent guide
 
-These rules apply throughout Storefront. Start with the [README](../README.md) for setup, the [plan](plan.md) for expected behavior, and the [architecture diagram](architecture.md) for data flow. Inspect the relevant code and tests before making changes.
+These rules apply throughout Storefront AI. Start with the [README](../README.md) for setup, the [plan](plan.md) for expected behavior, and the [architecture diagram](architecture.md) for data flow. Inspect the relevant code and tests before making changes.
 
 ## Repository layout
 

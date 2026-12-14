@@ -1,1 +1,1 @@
-"""Storefront regression tests."""
+"""Storefront AI regression tests."""

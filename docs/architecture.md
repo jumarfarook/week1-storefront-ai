@@ -1,4 +1,4 @@
-# Storefront architecture
+# Storefront AI architecture
 
 [Back to the README](../README.md)
 

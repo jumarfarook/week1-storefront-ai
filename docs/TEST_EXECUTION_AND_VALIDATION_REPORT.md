@@ -1,6 +1,6 @@
 # Test Execution and Validation Report
 
-**Storefront – Sales Analytics** · December 13, 2026
+**Storefront AI – Intelligent Retail Analytics** · December 13, 2026
 
 **Overall status** — Passed. All 24 automated tests and 24 browser scenarios passed.
 

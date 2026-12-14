@@ -10,7 +10,7 @@ from table_ui import data_table, render_rows
 from analytics_core import daily_change, holiday_comparison, sales_breakdown, sales_opportunity
 from analytics_core import EVENTS, START, END, HOLIDAY, FREQ, METRICS, anomaly, daily, load, summarize, current_orders, segment, transactions, period_change, period_table
 
-st.set_page_config(page_title="Storefront · Sales analytics", layout="wide", page_icon="🛍️")
+st.set_page_config(page_title="Storefront AI – Intelligent Retail Analytics", layout="wide", page_icon="🛍️")
 st.html("""<style>
 .stMainBlockContainer {padding:2.5rem 3.5% 4rem;max-width:1550px}
 header[data-testid=stHeader]{background:transparent;height:2rem}
@@ -121,7 +121,7 @@ def reset():
 
 today = pd.Timestamp.today().normalize()
 with st.sidebar:
-    st.html("""<div class="brand"><span style="background:#087c70;color:white;border-radius:9px;padding:1px 9px">S</span>Storefront</div>""")
+    st.html("""<div class="brand"><span style="background:#087c70;color:white;border-radius:9px;padding:1px 9px">S</span>Storefront AI</div>""")
     view = st.radio("Navigation", list(PAGES), key="page", on_change=navigate,
                     format_func=lambda name: f":material/{PAGES[name]}: {name}",
                     label_visibility="collapsed")

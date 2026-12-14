@@ -1,6 +1,6 @@
-# Storefront · Sales analytics
+# Storefront AI – Intelligent Retail Analytics
 
-Storefront is a local dashboard for exploring sales and refunds at a fictional US online retailer. The included [CSV](data/orders.csv) contains 57,407 synthetic orders from 2025. Use it to compare holiday sales with the rest of the year and see how refunds follow sales spikes.
+Storefront AI is a local dashboard for exploring sales and refunds at a fictional US online retailer. The included [CSV](data/orders.csv) contains 57,407 synthetic orders from 2025. Compare holiday sales with the rest of the year, investigate unusual shifts in sales and refunds, and ask Sally questions about the data using an on-device language model.
 
 ## Project documentation
 
@@ -52,8 +52,8 @@ The virtual environment, Python caches and compiled Sally helper are local build
 If you already have the project folder, open a terminal there and skip to setup. Otherwise, install Git and clone the public repository.
 
 ```sh
-git clone https://github.com/jumarfarook/week1-storefront-sales-analytics.git
-cd week1-storefront-sales-analytics
+git clone https://github.com/jumarfarook/week1-storefront-ai.git
+cd week1-storefront-ai
 ```
 
 ## Set up and run
@@ -76,7 +76,7 @@ py -m venv .venv
 .\.venv\Scripts\python.exe -m streamlit run app.py --server.address 127.0.0.1
 ```
 
-Open [Storefront](http://127.0.0.1:8501) or use the URL printed in the terminal if that port is busy. Press **Ctrl+C** to stop the server. For subsequent launches, run just the Streamlit command.
+Open [Storefront AI](http://127.0.0.1:8501) or use the URL printed in the terminal if that port is busy. Press **Ctrl+C** to stop the server. For subsequent launches, run just the Streamlit command.
 
 ## Test and regenerate the data
 

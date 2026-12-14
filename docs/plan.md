@@ -1,4 +1,4 @@
-# Storefront | Online retail analytics
+# Storefront AI – Intelligent Retail Analytics
 
 Build a local Streamlit app for a fictional US online retailer. Use a reproducible CSV of tens of thousands of single-product orders for calendar 2025. Model seasonality, promotions, varied product prices and delayed refunds. Use USD throughout.
 

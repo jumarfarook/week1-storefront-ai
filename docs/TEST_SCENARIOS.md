@@ -1,4 +1,4 @@
-# Storefront regression checklist
+# Storefront AI regression checklist
 
 Use this checklist for every regression run and before handing off app, analytics, or dataset changes. Start with a fresh copy of the [run record](#run-record). Keep results out of this reusable checklist.
 
