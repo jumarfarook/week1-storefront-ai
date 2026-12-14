@@ -19,7 +19,7 @@ All paths below are relative to the project root.
 | `test/test_accuracy.py` | Independent CSV ledger, chart and export reconciliation, and AI summary checks |
 | `.streamlit/config.toml` | App theme and runtime settings |
 | `requirements.txt` | Pinned direct dependencies |
-| `README.md`, `AGENTS.md` | Setup and documentation index, plus the agent entry point |
+| `README.md` | Setup and documentation index |
 | `docs/` | Project plan, architecture, regression checklist, and this guide |
 
 ## Working conventions

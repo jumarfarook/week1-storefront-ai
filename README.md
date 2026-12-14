@@ -40,7 +40,6 @@ Storefront is a local dashboard for exploring sales and refunds at a fictional U
 │   └── config.toml            Theme, toolbar and usage settings
 ├── .gitignore
 ├── requirements.txt
-├── AGENTS.md                  Points agents to the full guide
 └── README.md
 ```
 
