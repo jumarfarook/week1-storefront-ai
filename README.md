@@ -141,3 +141,7 @@ One row represents one US online order. A populated refund date means a full ref
 Percentage changes divide the difference by the absolute prior value. Rate changes are in percentage points. Missing denominators have no change value. On Overview and Regions & categories, gold shading covers entire periods that overlap November 1–December 31. Overview compares daily average sales and refunds across holiday and other selected days. It compares return rates using the totals for each window.
 
 AI spotlight uses scikit-learn's Isolation Forest on daily order counts, sales and refunds for selections of at least 14 days. The summary compares the most unusual day with daily medians. It cannot determine cause. No external AI service is used.
+
+## Video Demo of the project
+
+https://www.loom.com/share/c57cff9e9c9e47ce9b961cc17ea1dbdb
