@@ -24,6 +24,10 @@ flowchart TD
     B --> H["sales_opportunity · unusual shares"]
     B --> R["Regions and categories"]
     H --> R
+    H --> E["AI executive briefing"]
+    S --> E
+    M --> E
+    E --> O
     O --> X["table_ui.py · sort, paginate and export"]
     P --> X
     R --> Y["render_rows and group CSV"]
@@ -55,6 +59,10 @@ flowchart TD
 4. On Overview, with at least 14 selected days, a local scikit-learn model scores daily sales, refunds, and order counts. Streamlit caches the result for that input. The app compares the most unusual day with daily medians.
 5. Regions & categories compares filtered group totals and sales shares. With at least 14 selling days and two groups with sales, a separate model for each breakdown flags unusual daily shares and the app ranks the resulting shortfalls.
 6. The browser displays the selected view and summary. The shared [table component](../table_ui.py) sorts Overview periods and transactions before pagination. Search applies to transactions only. Regions & categories renders the full selected breakdown. CSV exports include all matching rows across pages without changing the source CSV.
+
+## AI executive briefing
+
+Overview shares the holiday summaries with the briefing and reuses the cached Isolation Forest scores from AI spotlight. The larger eligible regional or category gap determines the investigation prompt. With no eligible gap, the briefing uses the unusual day for at least 14 dates or a descriptive statistic for shorter ranges. Python formats the results locally without a language model call.
 
 ## Sally
 

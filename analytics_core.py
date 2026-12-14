@@ -80,6 +80,21 @@ def summarize(days, grain=None):
     return rows.reset_index(drop=True)
 
 
+def holiday_comparison(days):
+    """Return nonholiday and holiday summaries for the selected dates, if both exist."""
+    holiday = days["Holiday days"].astype(bool)
+    if not holiday.any() or holiday.all():
+        return None
+    return tuple(summarize(part).iloc[0] for part in (days[~holiday], days[holiday]))
+
+
+def daily_change(base, peak, metric):
+    prior = base[metric] / base.Days
+    if not prior:
+        return None
+    return (peak[metric] / peak.Days / prior - 1) * 100
+
+
 def anomaly(days):
     from sklearn.ensemble import IsolationForest
     features = days[["Gross sales", "Returns", "Orders"]]

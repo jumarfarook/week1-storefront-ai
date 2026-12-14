@@ -61,6 +61,7 @@ Run from the project root so discovery includes the `test/` package. Automated S
 | A22 | `test_sally_summer_retry` | A disjoint date range offers a summer retry that preserves the selected region. |
 | A23 | `test_sally_scope` | Decline unrelated and unsupported topics before date advice. Keep relevant filter hints and follow-ups. |
 | A24 | `test_sally_scope_ui` | Weather prompts produce only a polite redirect. The next sales question works. |
+| A25 | `test_executive_briefing` | Overview shows the filtered briefing, preserves it across chart intervals and handles short, refund-only and empty selections. |
 
 ## Browser scenarios
 
@@ -108,6 +109,8 @@ Start each section with reset filters unless a scenario specifies otherwise. For
 - [ ] **B23** Select Holiday season or a December-only window and ask “Which category had highest sales in Summer?” Expect guidance and no ranking. Choose **Use summer 2025 and retry**. Confirm June 1–August 31, Electronics $515,275.83. Reset to Full year, ask the same question and follow with “What about the lowest?” Expect Beauty $83,380.26 for the same summer.
 
 - [ ] **B24** Start a new chat on Full year. Ask “What is the weather today?” Expect a polite redirect to store data without filter advice, calculation data or export. Ask “Which region had the highest net sales?” and expect West. Ask about the weather again, then “What about the lowest?” and expect Midwest. Verify that “Sales today?” still prompts for Current month on historical dates.
+
+- [ ] **B25** On Overview check the AI executive briefing above the cards at desktop and phone widths. Full year shows +74.6% sales, +101.2% refunds and Electronics with a $33,066 gap over 36 flagged days, largest on Sep 28. Switch intervals and verify no change. Select Holiday season, West, Beauty and check $524.36 sales per day and 741 orders. Check the short, refund-only and empty selections from B07, B08 and B03. Confirm only Overview has a briefing.
 
 ## Run record
 

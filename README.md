@@ -92,6 +92,12 @@ Optional [data generation](generate.py) uses a fixed random seed. Running the fo
 .venv/bin/python generate.py
 ```
 
+## AI executive briefing
+
+Overview opens with daily sales, refunds and one item to investigate. When the filter includes both holiday and nonholiday days, the briefing compares their daily averages. With only one period or a zero baseline it shows daily amounts instead.
+
+The briefing uses the same local Isolation Forest as AI spotlight. It highlights the larger of the regional and category sales-share gaps and the date with the largest shortfall. A gap is a comparison with the group’s median share at each day’s actual sales volume. It does not measure lost revenue. If no group qualifies, the briefing shows an unusual day or a descriptive result for short selections. The chart interval does not affect the briefing.
+
 ## Chat with Sally
 
 Open **Sally** from the sidebar. Type in the centered editor above the suggested questions, then press Enter or click the up arrow. Use Shift+Enter for a new line. The follow-up editor stays at the bottom while you scroll. Select **New chat** to return to the centered editor.

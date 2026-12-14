@@ -7,7 +7,7 @@ import streamlit as st
 
 from table_ui import data_table, render_rows
 
-from analytics_core import sales_breakdown, sales_opportunity
+from analytics_core import daily_change, holiday_comparison, sales_breakdown, sales_opportunity
 from analytics_core import EVENTS, START, END, HOLIDAY, FREQ, METRICS, anomaly, daily, load, summarize, current_orders, segment, transactions, period_change, period_table
 
 st.set_page_config(page_title="Storefront · Sales analytics", layout="wide", page_icon="🛍️")
@@ -25,6 +25,19 @@ h3{font-size:1.15rem!important;letter-spacing:-.025em;padding:0!important}
 .brand{font-size:23px;letter-spacing:-1px;font-weight:750;display:flex;align-items:center;gap:10px}
 .kicker{color:#627887;font-size:11px;font-weight:700;letter-spacing:1.6px;margin:10px 0 0}
 .st-key-trend,.st-key-detail,.st-key-season,.st-key-insight{background:white;border-radius:14px;border:1px solid #e2e8ed;padding:20px}
+.briefing{background:linear-gradient(110deg,#eaf8f5,#f6fbfc);border:1px solid #cce6e1;border-radius:14px;padding:17px 20px}
+.briefing h3{display:flex;align-items:center;gap:8px;color:#104d4b}
+.briefing h3 span{color:#087c70;font-size:21px}
+.briefing-grid{display:grid;grid-template-columns:1fr 1fr 1.15fr;margin-top:13px}
+.briefing-grid div{padding:0 20px;border-left:1px solid #cce3df}
+.briefing-grid div:first-child{padding-left:0;border:0}
+.briefing-grid div:last-child{padding-right:0}
+.briefing-grid strong{display:block;color:#163c45;font-size:16px;line-height:1.3}
+.briefing-grid p{font-size:14px;color:#455e69;line-height:1.45;margin:4px 0 0}
+@media(max-width:940px){
+    .briefing-grid{grid-template-columns:1fr;gap:12px}
+    .briefing-grid div{border:0;padding:0}
+}
 .st-key-insight{background:#eaf7f4;border-color:#d4ece6}
 .st-key-page [role=radiogroup]{gap:3px}
 .st-key-page [role=radiogroup] label{width:100%;padding:9px 12px;border-radius:9px;margin:0;color:#45606b}
@@ -295,6 +308,63 @@ def ranking(dimension, totals):
             st.caption(f"Clear the {dimension} filter to compare groups.")
 
 
+def executive_briefing(season):
+    """Use the selected dates, independent of the chart's display interval."""
+    sales = total["Gross sales"]
+    changes = [daily_change(*season, name) for name in METRICS[:2]] if season else []
+    if changes and None not in changes:
+        growth, refunds = changes
+        first = (f"Daily sales {growth:+.1f}%",
+                 "Holiday days compared with other selected days.")
+        if round(refunds, 1) > round(growth, 1) > 0:
+            note = "Holiday refunds grew faster than sales."
+        elif round(growth, 1) > round(refunds, 1) > 0:
+            note = "Holiday sales grew faster than refunds."
+        else:
+            note = "Holiday days compared with other selected days."
+        second = (f"Daily refunds {refunds:+.1f}%", note)
+    else:
+        first = (f"${sales / len(days):,.2f} in sales per day",
+                 f"{int(total.Orders):,} orders across {len(days):,} selected days." if len(days) > 1
+                 else f"{int(total.Orders):,} orders on {start:%b %d}.")
+        second = (f"${total.Returns / len(days):,.2f} refunded per day",
+                  f"Refunds were {total['Return rate']:.2f}% of gross sales." if sales else
+                  "The return rate is undefined because there were no sales.")
+
+    signals = []
+    if (days["Gross sales"] > 0).sum() >= 14:
+        for dimension in ("region", "category"):
+            if orders[dimension].nunique() > 1:
+                _, series = sales_breakdown(orders, start, end, dimension)
+                signal = st.cache_data(show_spinner=False)(sales_opportunity)(series)
+                if signal:
+                    signals.append(signal)
+    if signals:
+        top = max(signals, key=lambda item: item["gap"])
+        count = top["days"]
+        third = (f"Review {top['name']}",
+                 f"Sales were ${top['gap']:,.0f} below the median share benchmark across "
+                 f"{count} flagged {'days' if count != 1 else 'day'}. Start with {top['date']:%b %d}.")
+    elif len(days) >= 14:
+        unusual = st.cache_data(show_spinner=False)(anomaly)(days)
+        row = days.loc[unusual]
+        third = (f"Review {unusual:%b %d}",
+                 f"AI spotlight singled out this day with {int(row.Orders):,} orders and ${row.Returns:,.2f} in refunds.")
+    elif len(days) > 1 and sales:
+        best = days["Gross sales"].idxmax()
+        third = (f"Peak sales on {best:%b %d}", f"Gross sales reached ${days.at[best, 'Gross sales']:,.2f}.")
+    elif sales:
+        third = ("Average order value", f"${sales / total.Orders:,.2f} per order.")
+    else:
+        third = ("Refund activity", "Review the original purchase dates in Returns.")
+
+    cards = "".join(f"<div><strong>{escape(title)}</strong><p>{escape(note)}</p></div>"
+                    for title, note in (first, second, third))
+    st.html(f'<section class="briefing" aria-label="AI executive briefing">'
+            f'<h3><span aria-hidden="true">✦</span>AI executive briefing</h3>'
+            f'<div class="briefing-grid">{cards}</div></section>')
+
+
 def comparison():
     results = {key: sales_breakdown(orders, start, end, key) for key in ("region", "category")}
     for col, (key, (totals, _)) in zip(st.columns(2), results.items()):
@@ -347,6 +417,9 @@ if view in ACTIVITY:
     activity()
     st.stop()
 
+season = holiday_comparison(days)
+executive_briefing(season)
+
 for col, name in zip(st.columns(4), METRICS):
     col.metric(name, fmt(name, total[name]), border=True)
 
@@ -370,16 +443,16 @@ with st.container(key="trend"):
 
 with st.container(key="season"):
     st.subheader("Holiday performance")
-    groups = [days[days.index.month < HOLIDAY.month], days[days.index.month >= HOLIDAY.month]]
-    if all(len(g) for g in groups):
-        base, peak = [summarize(g).iloc[0] for g in groups]
+    if season:
+        base, peak = season
         for col, name in zip(st.columns(3), ["Gross sales", "Returns", "Return rate"]):
             a, b = [(row[name] if name == "Return rate" else row[name]/row.Days) for row in (base, peak)]
-            delta = f"{b-a:+.2f} pp" if name == "Return rate" else (f"{(b/a-1)*100:+.1f}%" if a else None)
+            change_pct = daily_change(base, peak, name) if name != "Return rate" else None
+            delta = f"{b-a:+.2f} pp" if name == "Return rate" else (f"{change_pct:+.1f}%" if change_pct is not None else None)
             col.metric(name + ("" if name == "Return rate" else " / day"), fmt(name,b),
                        None if pd.isna(a) or pd.isna(b) else delta, delta_color="normal" if name=="Gross sales" else "inverse")
             col.caption("Outside holidays  ·  "+fmt(name,a))
-        st.caption(f"{len(groups[1])} holiday days vs. {len(groups[0])} other selected days. Rate changes use percentage points (pp).")
+        st.caption(f"{int(peak.Days)} holiday days vs. {int(base.Days)} other selected days. Rate changes use percentage points (pp).")
     else:
         st.caption("Select dates on both sides of November 1 to compare holiday and nonholiday performance.")
 

@@ -50,6 +50,42 @@ class Checks(unittest.TestCase):
         app.button[0].click().run()
         self.assertEqual(app.metric[0].value,"$5,476,133")
 
+    def test_executive_briefing(self):
+        app = AppTest.from_file("app.py", default_timeout=60).run()
+
+        def briefing():
+            self.assertFalse(app.exception)
+            return "".join(h.proto.body for h in app.get("html") if '<section class="briefing"' in h.proto.body)
+
+        original = briefing()
+        for value in ["AI executive briefing", "+74.6%", "+101.2%", "faster than sales",
+                      "Electronics", "$33,066", "36 flagged days", "Sep 28"]:
+            self.assertIn(value, original)
+        app.radio(key="interval").set_value("Quarter").run()
+        self.assertEqual(briefing(), original)
+        app.selectbox(key="window").select("Holiday season")
+        app.selectbox(key="region").select("West")
+        app.selectbox(key="category").select("Beauty").run()
+        self.assertIn("$524.36", briefing())
+        self.assertIn("741 orders", briefing())
+        self.assertNotIn("Electronics", briefing())
+        self.assertNotIn("Holiday days compared", briefing())
+        app.radio(key="page").set_value("Sales").run()
+        self.assertFalse(briefing())
+        app.radio(key="page").set_value("Overview").run()
+        app.selectbox(key="window").select("Custom dates").run()
+        app.selectbox(key="region").select("South")
+        app.selectbox(key="category").select("Accessories")
+        day = pd.Timestamp("2025-01-26").date()
+        app.date_input[0].set_value((day, day)).run()
+        self.assertIn("$47.66 refunded", briefing())
+        self.assertIn("undefined", briefing())
+        self.assertNotIn("flagged", briefing())
+        app.selectbox(key="region").select("Midwest")
+        app.selectbox(key="category").select("Beauty")
+        app.date_input[0].set_value((START.date(), START.date())).run()
+        self.assertFalse(briefing())
+
     def test_empty(self):
         app = AppTest.from_file("app.py", default_timeout=60).run()
         app.selectbox(key="window").select("Custom dates").run()
