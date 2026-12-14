@@ -144,4 +144,6 @@ AI spotlight uses scikit-learn's Isolation Forest on daily order counts, sales a
 
 ## Video Demo of the project
 
-https://www.loom.com/share/c57cff9e9c9e47ce9b961cc17ea1dbdb
+<a href="https://www.loom.com/share/c57cff9e9c9e47ce9b961cc17ea1dbdb" target="_blank" rel="noopener noreferrer">Watch the Storefront AI demo on Loom</a>
+
+On GitHub, right-click the link and choose **Open Link in New Window**.
